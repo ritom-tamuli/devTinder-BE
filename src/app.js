@@ -4,12 +4,16 @@ const validateSignUpData = require("./utils/validation");
 const bcrypt = require("bcrypt");
 const User = require("./models/user");
 const validator = require("validator");
+const cookieParser = require('cookie-parser');
+const jwt = require("jsonwebtoken");
+const { userAuth } = require("./middlewares/auth");
 
 
 const app = express();
 
 //middleware for converting req body json to js object
 app.use(express.json());
+app.use(cookieParser());
 
 //signup new user
 app.post("/signup", async (req, res) => {
@@ -40,8 +44,7 @@ app.post("/signup", async (req, res) => {
 app.post("/login", async (req, res) => {
     try {
         const { emailId, password } = req.body;
-
-        if(!validator.isEmail(emailId) || !password) {
+        if(!validator.isEmail(emailId)) {
             throw new Error("Invalid Email!")
         }
         const user = await User.findOne({ emailId: emailId });
@@ -49,72 +52,27 @@ app.post("/login", async (req, res) => {
             throw new Error("Invalid credentials!");
         }
         const isPasswordValid = await bcrypt.compare(password, user.password);
-        if(!isPasswordValid) {
+        if(isPasswordValid) {
+            //creating a jwt
+            const token = jwt.sign({ _id: user._id }, "secretdevtindertoken123@", { expiresIn: "7d" }); //7day expiry
+            // jwt expires in value - 10 ~ 10sec, "10" ~ 10ms, "1d", "1h", etc
+            res.cookie("devToken", token, { expires: new Date(Date.now() + 24 * 3600000) } ); //24hr expiry
+            res.send("Login Successfull!");
+        } 
+        else {
             throw new Error("Invalid credentials!");
         }
-
-        res.send("Login Successfull!");
     } catch (error) {
         res.status(400).send("ERROR: " + error);
     }
 });
 
-//get user by email
-app.get("/user", async (req,res) => {
-
-    const userEmail = req.body.emailId;
+app.get("/profile", userAuth, async (req,res) => {
     try {
-        const user =await User.find({ emailId: userEmail });
-
-        if(user.length === 0) {
-            res.status(404).send("User Not Found!")
-        } else {
-            res.send(user);
-        }
-    } catch {
-        res.status(400).send("Something Went Wrong!")
-    }
-
-});
-
-//feed api - get all users
-app.get("/feed", async (req, res) => {
-    try {
-        const user = await User.find({});
+        const user = req.user;
         res.send(user);
-    } catch {
-        res.status(400).send("Something Wend Wrong!")
-    }
-});
-
-//delete user by id
-app.delete("/user", async (req, res) => {
-    const userId = req.body.userId;
-    try {
-        await User.findByIdAndDelete(userId);
-        res.send("User deleted successfully");
     } catch (error) {
-        res.status(400).send("Someting went wrong!");
-    }
-});
-
-//update user
-app.patch("/user/:userId", async (req,res) => {
-    const updateData = req.body;
-    const userId = req.params?.userId;
-    try {
-
-        //api level DATA Sanitization
-        const ALLOWED_UPDATES = ["userId", "password", "skills", "photoUrl", "about", "gender"];
-        const isUpdateAllowed = Object.keys(updateData).every((key) => ALLOWED_UPDATES.includes(key));
-        if(!isUpdateAllowed){
-            throw new Error("Update not Allowed!")
-        }
-
-        await User.findByIdAndUpdate(userId, updateData, { runValidators: true });
-        res.send("User data updated!");
-    } catch (error) {
-        res.status(400).send("Something went wrong!" + error );
+        res.status(400).send("ERROR: " + error);
     }
 });
 

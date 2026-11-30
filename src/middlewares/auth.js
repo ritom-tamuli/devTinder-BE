@@ -1,28 +1,30 @@
+const User = require("../models/user")
+const jwt = require("jsonwebtoken")
 
-const adminAuth = (req,res, next) => {
-    const token = "xyzss";
-    const isAdminAuthenticated = token === "xyz";
 
-    if(!isAdminAuthenticated) {
-        res.status(401).send("Authentication Failed!");
-    } else {
+const userAuth = async (req, res, next) => {
+    try {
+        const { devToken } = req.cookies;
+        if(!devToken) {
+            throw new Error("Invalid Token");
+        }
+        const decodedObj = await jwt.verify(devToken, "secretdevtindertoken123@");
+
+        const user =await User.findById(decodedObj._id);
+        if(!user) {
+            throw new Error("User not found");
+        }
+
+        //attaching the found user in the req obect
+        req.user = user;
         next();
+    } catch (error) {
+        res.status(400).send("Error: " + error.message);
     }
-};
 
-const userAuth = (req, res, next) => {
-    const token = "abc";
-    const isUserAuthenticated = token === "abc";
-
-    if(!isUserAuthenticated) {
-        res.status(401).send("User Authentication Failed!");
-    } else {
-        next();
-    }
 };
 
 
 module.exports = {
-    adminAuth,
     userAuth
 };
