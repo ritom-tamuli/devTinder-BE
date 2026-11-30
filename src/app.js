@@ -51,10 +51,10 @@ app.post("/login", async (req, res) => {
         if(!user) {
             throw new Error("Invalid credentials!");
         }
-        const isPasswordValid = await bcrypt.compare(password, user.password);
+        const isPasswordValid = await user.validatePassword(password);
         if(isPasswordValid) {
-            //creating a jwt
-            const token = jwt.sign({ _id: user._id }, "secretdevtindertoken123@", { expiresIn: "7d" }); //7day expiry
+            //creating a jwt - logic moved to schema handler
+            const token = await user.getJWT();
             // jwt expires in value - 10 ~ 10sec, "10" ~ 10ms, "1d", "1h", etc
             res.cookie("devToken", token, { expires: new Date(Date.now() + 24 * 3600000) } ); //24hr expiry
             res.send("Login Successfull!");

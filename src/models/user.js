@@ -1,5 +1,7 @@
 const mongoose = require("mongoose");
 const validator = require("validator");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt");
 
 const userSchema = new mongoose.Schema({
     firstName: {
@@ -64,6 +66,19 @@ const userSchema = new mongoose.Schema({
 }, {
     timestamps: true
 });
+
+//schema handler methods
+userSchema.methods.getJWT = async function () { 
+    // always use this type of function never use arrow function reason - this behaviour
+    const user = this;
+    const token = await jwt.sign({ _id: user._id }, "secretdevtindertoken123@", { expiresIn: 10 });  // 7 day expiry
+    return token;
+};
+
+userSchema.methods.validatePassword = async function (userInputPassword) {
+    const isPasswordValid = await bcrypt.compare(userInputPassword, this.password);
+    return isPasswordValid;
+};
 
 const User = mongoose.model("User", userSchema);
 
