@@ -1,0 +1,28 @@
+
+# DevTinder APIs
+
+### authRouter
+## Login & Logout
+- POST /signup
+- POST /login
+- POST /logout
+
+### profileRouter
+## Profile Related
+- GET /profile/view
+- PATCH /profile/edit
+- PATCH /profile/password
+
+### connectionRequestRouter
+## Interested and Not Interested Dev Profiles (Like and dislike)
+- POST /request/send/interested/:userId
+- POST /request/send/ignored/:userId
+## Request Review (Accept or Reject)
+- POST /request/review/accepted/:requestId
+- POST /request/review/rejected/:requestId
+
+### userRouter
+## User Interactions Related
+- GET /user/connections
+- GET /user/requests
+- GET /user/feed
