@@ -71,7 +71,7 @@ const userSchema = new mongoose.Schema({
 userSchema.methods.getJWT = async function () { 
     // always use this type of function never use arrow function reason - this behaviour
     const user = this;
-    const token = await jwt.sign({ _id: user._id }, "secretdevtindertoken123@", { expiresIn: 10 });  // 7 day expiry
+    const token = await jwt.sign({ _id: user._id }, "secretdevtindertoken123@", { expiresIn: "1d" });  // 1 day expiry
     return token;
 };
 

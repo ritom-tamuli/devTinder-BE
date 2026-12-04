@@ -15,4 +15,24 @@ const validateSignUpData = (req) => {
 
 };
 
-module.exports = validateSignUpData;
+const validateEditProfileData = (req) => {
+    const allowedEditFields = [ 
+        "firstName",
+        "lastName",
+        "about",
+        "skills",
+        "photoUrl"
+    ];
+    const isValidEdit = Object.keys(req.body).every( key => allowedEditFields.includes(key));
+    return isValidEdit;
+};
+
+const validateNewPassword = (password) => {
+    return validator.isStrongPassword(password);
+}
+
+module.exports = {
+    validateSignUpData,
+    validateEditProfileData,
+    validateNewPassword
+};

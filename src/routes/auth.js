@@ -59,4 +59,11 @@ authRouter.post("/login", async (req, res) => {
     }
 });
 
+authRouter.post("/logout", (req, res) => {
+    res.cookie("devToken", null, {
+        expires: new Date(0)
+    })
+    .send("Logged Out Successfully!")
+});
+
 module.exports = authRouter;
