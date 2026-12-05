@@ -1,14 +1,56 @@
 const express = require("express");
 const { userAuth } = require("../middlewares/auth");
+const ConnectionRequest = require("../models/connectionRequest");
+const User = require("../models/user");
 
 const requestRouter = express.Router();
 
-requestRouter.post("/sendConnectionRequest", userAuth, async (req,res) => {
-    const user = req.user;
+requestRouter.post("/request/send/:status/:toUserId", userAuth, async (req,res) => {
+    try {
+        const user = req.user;
+        const fromUserId = user._id;
+        const { status, toUserId } = req.params;
 
-    console.log("Sending connection request");
+        // validate status
+        const allowedStatus = ["interested", "ignored"];
+        const isValidStatus = allowedStatus.includes(status);
 
-    res.send(user.firstName + "sent the connect request!");
+        if(!isValidStatus) {
+            throw new Error("Status is invalid!");
+        }
+
+        // validate if toUserId exists in db
+        const toUser = await User.findById(toUserId);
+        if(!toUser) {
+            throw new Error("Invalid receiver's user id!");
+        }
+        // validate if connection req already exists either way
+        const existingConnectionRequests = await ConnectionRequest.findOne({
+            $or: [
+                {fromUserId, toUserId},
+                {fromUserId: toUserId, toUserId: fromUserId}
+            ]
+        })
+        if(existingConnectionRequests) {
+            return res.status(400).json({ message: "Connection request already exists" });
+        }
+        
+        // adding one more validation check at the schema level so that no one can send req to himself.
+
+        const connection = new ConnectionRequest({
+            toUserId,
+            fromUserId,
+            status
+        });
+
+        const data = await connection.save();
+        res.json({
+            message: user.firstName + " " + status + " " + "in" + " " + toUser.firstName,
+            data
+        })
+    } catch (error) {
+        res.status(400).send(error.message);
+    }
 });
 
 module.exports = requestRouter;

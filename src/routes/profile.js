@@ -41,12 +41,12 @@ profileRouter.patch("/profile/password", userAuth, async (req, res) => {
         const isValidCurrPassword = await user.validatePassword(currentPassword, user.password);
 
         if(!isValidCurrPassword) {
-            throw new error("Incorrect current password!");
+            throw new Error("Incorrect current password!");
         }
 
         const isValidNewPassword = validateNewPassword(newPassword);
         if(!isValidNewPassword) {
-            throw new error("Enter a strong new password");
+            throw new Error("Enter a strong new password");
         }
 
         const newPassHash = await bcrypt.hash(newPassword, 10);
