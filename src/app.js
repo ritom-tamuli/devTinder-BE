@@ -5,13 +5,20 @@ const authRouter = require("./routes/auth");
 const profileRouter = require("./routes/profile");
 const requestRouter = require("./routes/requests");
 const userRouter = require("./routes/user");
+const cors = require("cors");
 
 
 const app = express();
 
+const corsOptions = {
+    origin: "http://localhost:5173",
+    credentials: true
+}
+
 //middleware for converting req body json to js object
 app.use(express.json());
 app.use(cookieParser());
+app.use(cors(corsOptions));
 
 //express router routes
 app.use("/", authRouter);

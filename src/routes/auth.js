@@ -49,7 +49,10 @@ authRouter.post("/login", async (req, res) => {
             const token = await user.getJWT();
             // jwt expires in value - 10 ~ 10sec, "10" ~ 10ms, "1d", "1h", etc
             res.cookie("devToken", token, { expires: new Date(Date.now() + 24 * 3600000) } ); //24hr expiry
-            res.send("Login Successfull!");
+            res.json({
+                message: "Login Successfull!",
+                data: user
+            });
         } 
         else {
             throw new Error("Invalid credentials!");
