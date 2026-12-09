@@ -6,7 +6,7 @@ const userAuth = async (req, res, next) => {
     try {
         const { devToken } = req.cookies;
         if(!devToken) {
-            throw new Error("Invalid Token");
+            return res.status(401).send("Not Authorized. Invalid Token!");
         }
         const decodedObj = await jwt.verify(devToken, "secretdevtindertoken123@");
 
