@@ -58,7 +58,7 @@ authRouter.post("/login", async (req, res) => {
             throw new Error("Invalid credentials!");
         }
     } catch (error) {
-        res.status(400).send("ERROR: " + error);
+        res.status(400).send(error.message);
     }
 });
 
