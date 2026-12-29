@@ -25,7 +25,13 @@ authRouter.post("/signup", async (req, res) => {
         });
 
         await user.save();
-        res.send("User Signed up successfully!!");
+        const token = await user.getJWT();
+        // jwt expires in value - 10 ~ 10sec, "10" ~ 10ms, "1d", "1h", etc
+        res.cookie("devToken", token, { expires: new Date(Date.now() + 24 * 3600000) } ); //24hr expiry
+        res.json({
+            message: "User Signed up successfully!!",
+            data: user
+        });
     } catch (err) {
         res.status(400).send("Error signing up the user: " + err.message);
     }
